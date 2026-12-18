@@ -499,13 +499,26 @@ async function main() {
     win.draw(dt);
     world.render();
   };
-  const frame = now => {
-    const dt = Math.min(0.05, (now - last) / 1000);
+  let problems = 0;
+  const frame = () => {
+    const now = performance.now();                       // the frame time of the browser can be older than "last"
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
-    paint(dt);
+    try { paint(dt); problems = 0; }
+    catch (error) {
+      console.error(error);
+      if (++problems === 30) showProblem(error);
+    }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   window.balancebot = { data, robot, paint, buttons: BUTTONS };       // for testing in the browser console
 }
-main();
+function showProblem(error) {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:12px;bottom:12px;max-width:560px;padding:10px 14px;border-radius:10px;' +
+    'background:#3a0d16;color:#ffd5dc;font:13px/1.4 monospace;z-index:9;white-space:pre-wrap';
+  box.textContent = 'The demo has a problem. Please reload the page.\n' + String(error && (error.stack || error)).slice(0, 600);
+  document.body.appendChild(box);
+}
+main().catch(showProblem);
