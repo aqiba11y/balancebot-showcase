@@ -226,6 +226,7 @@ class AppWindow {
   }
 
   draw(dt) {
+    dt = Math.max(0, Math.min(0.05, dt || 0));
     const p = this.p, d = data;
     this.clock += dt;
     if (d.part !== this.part) {
@@ -393,7 +394,7 @@ class AppWindow {
       p.ellipse(378, 600, 120 + 240 * grow, 34 + 68 * grow, 0, 0, 2 * Math.PI);
       p.strokeStyle = faded(CYAN, 0.5 * (1 - grow) * come); p.lineWidth = 2; p.stroke();
     }
-    const command = SHOW[Math.floor(t / 1.5) % 4];
+    const command = SHOW[Math.floor(Math.max(0, t) / 1.5) % 4];
     const color = COMMAND_COLORS[command];
     const [film, gesture, closed, turn] = GESTURES[command];
     p.globalAlpha = light * come;

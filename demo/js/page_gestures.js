@@ -151,7 +151,7 @@ export class GesturePage {
   }
 
   drawInvitation(p, d, dt, light) {
-    const command = d.reason === 'keyboard' ? d.command : SHOW[Math.floor(this.clock / 1.6) % 4];
+    const command = d.reason === 'keyboard' ? d.command : SHOW[Math.floor(Math.max(0, this.clock) / 1.6) % 4];
     const [color, gesture, closed, turn] = GESTURES[command];
     this.showClosed.step(dt, closed);
     this.showTurn.step(dt, turn);
