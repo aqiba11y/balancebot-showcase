@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BalanceBot: a self-balancing robot driven by hand gestures</title>
+<meta name="description" content="A two-wheeled self-balancing robot in CoppeliaSim, balanced by a state-feedback controller and driven with four hand gestures from a laptop camera.">
+<link rel="icon" href="images/favicon.ico">
+<style>
+  :root { --ink:#14213d; --muted:#5b6475; --line:#e3e7ee; --blue:#1f6feb; --bg:#f7f9fc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#fff; line-height:1.6; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+  header { background:linear-gradient(135deg,#0b1d3a,#123a7a); color:#fff; }
+  .hero { display:grid; grid-template-columns:1.3fr 1fr; gap:32px; align-items:center; padding:56px 20px; }
+  .hero h1 { font-size:2.6rem; line-height:1.15; margin:0 0 12px; }
+  .hero p { color:#c9d6f0; font-size:1.1rem; margin:0 0 20px; }
+  .hero img { width:100%; max-width:320px; justify-self:center; filter:drop-shadow(0 16px 30px rgba(0,0,0,.35)); }
+  .tags span { display:inline-block; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); padding:3px 10px; border-radius:999px; font-size:.85rem; margin:0 6px 6px 0; }
+  section { padding:44px 0; border-bottom:1px solid var(--line); }
+  h2 { font-size:1.6rem; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 22px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:18px; background:var(--bg); }
+  .card b { display:block; font-size:1.05rem; margin-bottom:4px; }
+  .card small { color:var(--muted); }
+  .g { border-top:5px solid; }
+  .stop { border-color:#e5484d; } .fwd { border-color:#30a46c; } .left { border-color:#f5a524; } .right { border-color:#3e8ef7; }
+  .flow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .flow div { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-weight:600; }
+  .flow i { color:var(--muted); font-style:normal; }
+  figure { margin:0 0 26px; }
+  figure img { width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  figcaption { color:var(--muted); font-size:.92rem; margin-top:6px; }
+  code { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:.92em; }
+  footer { color:var(--muted); font-size:.85rem; padding:28px 0 40px; }
+  @media (max-width:720px){ .hero{ grid-template-columns:1fr; padding:36px 20px; } .hero h1{ font-size:2rem; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div>
+      <h1>BalanceBot</h1>
+      <p>A two-wheeled robot that balances by itself in a 3D simulation, and that you drive with your hand in front of the laptop camera.</p>
+      <div class="tags"><span>Python</span><span>CoppeliaSim</span><span>State feedback</span><span>MediaPipe</span><span>OpenCV</span><span>PySide6</span></div>
+    </div>
+    <img src="images/robot.png" alt="3D model of the two-wheeled BalanceBot">
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>The project in short</h2>
+    <p class="lead">A university robotics project with two parts. The robot has only two wheels, so it cannot stand on its own: it falls like a broom on a hand.</p>
+    <div class="cards">
+      <div class="card"><b>Part 1: Linear Control Systems</b>Our own state-feedback controller keeps the robot upright in CoppeliaSim. It reads four values (distance, speed, lean angle, lean speed) 200 times per second and sets the motor voltage.</div>
+      <div class="card"><b>Part 2: Robot Sensing &amp; Perception</b>The laptop camera finds 21 points on the hand with MediaPipe. Simple rules turn the hand pose into one of four commands, and the balancing robot follows it.</div>
+      <div class="card"><b>A desktop app</b>A window built with PySide6 shows the robot values live, the camera picture and the gesture, with CoppeliaSim open beside it.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Four hand gestures</h2>
+    <p class="lead">No hand in front of the camera means STOP: the robot keeps balancing in place.</p>
+    <div class="cards">
+      <div class="card g stop"><b>STOP</b><small>open hand, upright</small></div>
+      <div class="card g fwd"><b>FORWARD</b><small>closed fist</small></div>
+      <div class="card g left"><b>LEFT</b><small>open hand, tilted left</small></div>
+      <div class="card g right"><b>RIGHT</b><small>open hand, tilted right</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p class="lead">One loop, many times per second:</p>
+    <div class="flow">
+      <div>Camera</div><i>→</i><div>21 hand points</div><i>→</i><div>Gesture rule</div><i>→</i><div>Target speed &amp; turn</div><i>→</i><div>Balance controller</div><i>→</i><div>Motor voltage</div><i>→</i><div>Robot in CoppeliaSim</div>
+    </div>
+    <p>The controller is state feedback, <code>u = −K·x</code>. We chose the closed-loop poles and Python calculated the gain
+      <code>K = [−1.078, −20.923, −116.310, −7.636]</code>, the same value as in our report. The gestures do not push the robot directly:
+      they move the controller's target, and the robot leans and follows it, while the voltage stays within the 11.1 V battery limit.</p>
+  </section>
+
+  <section>
+    <h2>Results from the simulation</h2>
+    <figure><img src="images/test1_controller_off.png" alt="Graph: without controller the robot falls"><figcaption>Test 1: started 2° tilted with the controller OFF. The robot falls flat (90°) in less than one second.</figcaption></figure>
+    <figure><img src="images/test2_controller_on.png" alt="Graph: with controller the lean angle goes back to zero"><figcaption>Test 2: started 5° tilted with the controller ON. The lean angle goes back to 0° in well under a second.</figcaption></figure>
+    <figure><img src="images/test3_push.png" alt="Graph: the robot recovers after a push"><figcaption>Test 3: the upright robot gets a push after one second. It leans about 3°, catches itself and stands upright again.</figcaption></figure>
+    <figure><img src="images/gesture_drive.png" alt="Graph: commands, speed and lean angle while driving"><figcaption>Driving with commands: the robot follows STOP, FORWARD, LEFT and RIGHT and never leans more than about 4°.</figcaption></figure>
+  </section>
+
+  <section>
+    <h2>Tools we used</h2>
+    <p>Python 3.12 · CoppeliaSim Edu 4.10 with the ZeroMQ remote API · NumPy, SciPy, Matplotlib · OpenCV, MediaPipe · PySide6 (Qt) · Jupyter.</p>
+    <p>The source code is kept private. This page only shows what the project does.</p>
+  </section>
+</main>
+
+<footer class="wrap">BalanceBot · university robotics student project · 2026. Robot pictures and graphs made by us with CoppeliaSim and Matplotlib.</footer>
+</body>
+</html>
