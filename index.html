@@ -15,6 +15,8 @@
   .hero { display:grid; grid-template-columns:1.3fr 1fr; gap:32px; align-items:center; padding:56px 20px; }
   .hero h1 { font-size:2.6rem; line-height:1.15; margin:0 0 12px; }
   .hero p { color:#c9d6f0; font-size:1.1rem; margin:0 0 20px; }
+  .try { display:inline-block; background:#30a46c; color:#fff; font-weight:700; text-decoration:none; padding:12px 22px; border-radius:999px; margin:4px 0 18px; box-shadow:0 8px 20px rgba(0,0,0,.25); }
+  .try:hover { background:#2b9a63; }
   .hero img { width:100%; max-width:320px; justify-self:center; filter:drop-shadow(0 16px 30px rgba(0,0,0,.35)); }
   .tags span { display:inline-block; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); padding:3px 10px; border-radius:999px; font-size:.85rem; margin:0 6px 6px 0; }
   section { padding:44px 0; border-bottom:1px solid var(--line); }
@@ -43,6 +45,7 @@
     <div>
       <h1>BalanceBot</h1>
       <p>A two-wheeled robot that balances by itself in a 3D simulation, and that you drive with your hand in front of the laptop camera.</p>
+      <a class="try" href="demo/">&#9654; Try the live demo in your browser</a>
       <div class="tags"><span>Python</span><span>CoppeliaSim</span><span>State feedback</span><span>MediaPipe</span><span>OpenCV</span><span>PySide6</span></div>
     </div>
     <img src="images/robot.png" alt="3D model of the two-wheeled BalanceBot">
@@ -93,6 +96,7 @@
   <section>
     <h2>Tools we used</h2>
     <p>Python 3.12 · CoppeliaSim Edu 4.10 with the ZeroMQ remote API · NumPy, SciPy, Matplotlib · OpenCV, MediaPipe · PySide6 (Qt) · Jupyter.</p>
+    <p>The <a href="demo/">live demo</a> runs the same robot model, controller and gesture rules in the browser (three.js and MediaPipe for the web), with our two CoppeliaSim scenes exported to 3D. Allow the camera to drive with your hand, or use the arrow keys.</p>
     <p>The source code is kept private. This page only shows what the project does.</p>
   </section>
 </main>
